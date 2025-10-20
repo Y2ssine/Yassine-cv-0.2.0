@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Snake — Mini Game</title>
+  <style>
+    html,body{height:100%;margin:0;background:#081;display:flex;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif}
+    #game{background:#021;image-rendering:pixelated;border:6px solid #030;}
+    .controls{position:fixed;top:10px;left:10px;color:#bfb;padding:8px;background:rgba(0,0,0,0.3);border-radius:6px}
+    .score{position:fixed;top:10px;right:10px;color:#bfb;padding:8px;background:rgba(0,0,0,0.3);border-radius:6px}
+    button{background:#013;padding:6px 10px;border:1px solid #036;color:#bfb;border-radius:4px}
+  </style>
+</head>
+<body>
+  <div class="controls">Use arrow keys to move • press R to restart</div>
+  <div class="score">Score: <span id="score">0</span></div>
+  <canvas id="game" width="320" height="320"></canvas>
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const grid = 16; // 20x20
+    const size = canvas.width / grid;
+
+    let snake = [{x:10,y:10}];
+    let vx=0, vy=0;
+    let apple = {x:5,y:5};
+    let score = 0;
+    let tick = 0;
+
+    function reset(){
+      snake = [{x:10,y:10}]; vx=0; vy=0; apple = {x:5,y:5}; score=0; document.getElementById('score').textContent = score;
+    }
+
+    function randomPos(){
+      return { x: Math.floor(Math.random()*grid), y: Math.floor(Math.random()*grid) };
+    }
+
+    function loop(){
+      requestAnimationFrame(loop);
+      tick++;
+      if (tick % 6 !== 0) return; // control speed
+
+      const head = { x: (snake[0].x + vx + grid) % grid, y: (snake[0].y + vy + grid) % grid };
+
+      // collision with self
+      if (snake.some(s => s.x===head.x && s.y===head.y)){
+        // game over
+        ctx.fillStyle = '#300'; ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle='#f66'; ctx.font='20px monospace'; ctx.fillText('Game Over - Press R', 50, 160);
+        vx=vy=0; return;
+      }
+
+      snake.unshift(head);
+      // eat apple
+      if (head.x===apple.x && head.y===apple.y){
+        score++; document.getElementById('score').textContent = score;
+        apple = randomPos();
+      } else {
+        snake.pop();
+      }
+
+      // draw
+      ctx.fillStyle='#021'; ctx.fillRect(0,0,canvas.width,canvas.height);
+      // apple
+      ctx.fillStyle='#f66'; ctx.fillRect(apple.x*size, apple.y*size, size, size);
+      // snake
+      ctx.fillStyle='#3f3';
+      snake.forEach((s,i)=> ctx.fillRect(s.x*size, s.y*size, size-1, size-1));
+    }
+
+    document.addEventListener('keydown', (e)=>{
+      if (e.key==='ArrowUp' && vy!==1){ vx=0; vy=-1; }
+      if (e.key==='ArrowDown' && vy!==-1){ vx=0; vy=1; }
+      if (e.key==='ArrowLeft' && vx!==1){ vx=-1; vy=0; }
+      if (e.key==='ArrowRight' && vx!==-1){ vx=1; vy=0; }
+      if (e.key.toLowerCase()==='r'){ reset(); }
+    });
+
+    reset(); loop();
+  </script>
+</body>
+</html>
